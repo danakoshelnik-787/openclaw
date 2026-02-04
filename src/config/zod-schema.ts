@@ -4,6 +4,7 @@ import { AgentsSchema, AudioSchema, BindingsSchema, BroadcastSchema } from "./zo
 import { ApprovalsSchema } from "./zod-schema.approvals.js";
 import { HexColorSchema, ModelsConfigSchema } from "./zod-schema.core.js";
 import { HookMappingSchema, HooksGmailSchema, InternalHooksSchema } from "./zod-schema.hooks.js";
+import { pmAssistantConfigSchema } from "./zod-schema.pm-assistant.js";
 import { ChannelsSchema } from "./zod-schema.providers.js";
 import { CommandsSchema, MessagesSchema, SessionSchema } from "./zod-schema.session.js";
 
@@ -528,6 +529,7 @@ export const OpenClawSchema = z
       })
       .strict()
       .optional(),
+    pmAssistant: pmAssistantConfigSchema.optional(),
   })
   .strict()
   .superRefine((cfg, ctx) => {

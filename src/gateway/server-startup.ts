@@ -22,6 +22,7 @@ import {
   scheduleRestartSentinelWake,
   shouldWakeFromRestartSentinel,
 } from "./server-restart-sentinel.js";
+import { startPMAssistantServices } from "../pm-assistant/services.js";
 
 export async function startGatewaySidecars(params: {
   cfg: ReturnType<typeof loadConfig>;
@@ -150,11 +151,24 @@ export async function startGatewaySidecars(params: {
     params.log.warn(`plugin services failed to start: ${String(err)}`);
   }
 
+  let pmAssistantServices: Awaited<ReturnType<typeof startPMAssistantServices>> = null;
+  try {
+    pmAssistantServices = await startPMAssistantServices({
+      config: params.cfg,
+      workspaceDir: params.defaultWorkspaceDir,
+    });
+    if (pmAssistantServices) {
+      params.logHooks.info("PM Assistant services started");
+    }
+  } catch (err) {
+    params.log.warn(`PM Assistant services failed to start: ${String(err)}`);
+  }
+
   if (shouldWakeFromRestartSentinel()) {
     setTimeout(() => {
       void scheduleRestartSentinelWake({ deps: params.deps });
     }, 750);
   }
 
-  return { browserControl, pluginServices };
+  return { browserControl, pluginServices, pmAssistantServices };
 }

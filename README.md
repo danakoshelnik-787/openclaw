@@ -54,6 +54,7 @@ openclaw onboard --install-daemon
 
 The wizard installs the Gateway daemon (launchd/systemd user service) so it stays running.
 
+
 ## Quick start (TL;DR)
 
 Runtime: **Node ≥22**.

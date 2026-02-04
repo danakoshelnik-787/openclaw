@@ -20,6 +20,7 @@ import type {
 } from "./types.messages.js";
 import type { ModelsConfig } from "./types.models.js";
 import type { NodeHostConfig } from "./types.node-host.js";
+import type { PMAssistantConfig } from "./types.pm-assistant.js";
 import type { PluginsConfig } from "./types.plugins.js";
 import type { SkillsConfig } from "./types.skills.js";
 import type { ToolsConfig } from "./types.tools.js";
@@ -76,6 +77,7 @@ export type OpenClawConfig = {
   };
   skills?: SkillsConfig;
   plugins?: PluginsConfig;
+  pmAssistant?: PMAssistantConfig;
   models?: ModelsConfig;
   nodeHost?: NodeHostConfig;
   agents?: AgentsConfig;
@@ -83,6 +85,10 @@ export type OpenClawConfig = {
   bindings?: AgentBinding[];
   broadcast?: BroadcastConfig;
   audio?: AudioConfig;
+  media?: {
+    /** Preserve original filenames when processing media files. */
+    preserveFilenames?: boolean;
+  };
   messages?: MessagesConfig;
   commands?: CommandsConfig;
   approvals?: ApprovalsConfig;

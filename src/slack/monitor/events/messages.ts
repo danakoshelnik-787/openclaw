@@ -10,6 +10,8 @@ import type {
 import { danger } from "../../../globals.js";
 import { enqueueSystemEvent } from "../../../infra/system-events.js";
 import { resolveSlackChannelLabel } from "../channel-config.js";
+import { processSlackMessageForPM } from "../../../pm-assistant/hooks/slack-integration.js";
+import { getOpenClawDir } from "../../../infra/openclaw-dir.js";
 
 export function registerSlackMessageEvents(params: {
   ctx: SlackMonitorContext;
@@ -111,6 +113,27 @@ export function registerSlackMessageEvents(params: {
         return;
       }
 
+      // Process for PM Assistant (async, non-blocking)
+      if (message.user && message.text) {
+        void processSlackMessageForPM({
+          config: ctx.cfg,
+          baseDir: getOpenClawDir(),
+          channelId: message.channel,
+          messageTs: message.ts ?? message.event_ts ?? "",
+          threadTs: message.thread_ts,
+          userId: message.user,
+          userName: undefined, // Will be resolved if needed
+          text: message.text,
+          timestamp: message.ts ? Number.parseFloat(message.ts) * 1000 : Date.now(),
+          channelName: undefined, // Will be resolved if needed
+          teamId: body.team_id,
+          blocks: message.blocks,
+        }).catch((err) => {
+          // Log but don't fail the main flow
+          ctx.runtime.error?.(danger(`PM Assistant processing failed: ${String(err)}`));
+        });
+      }
+
       await handleSlackMessage(message, { source: "message" });
     } catch (err) {
       ctx.runtime.error?.(danger(`slack handler failed: ${String(err)}`));
@@ -124,6 +147,27 @@ export function registerSlackMessageEvents(params: {
       }
 
       const mention = event as SlackAppMentionEvent;
+
+      // Process for PM Assistant (async, non-blocking)
+      if (mention.user && mention.text) {
+        void processSlackMessageForPM({
+          config: ctx.cfg,
+          baseDir: getOpenClawDir(),
+          channelId: mention.channel,
+          messageTs: mention.ts ?? mention.event_ts ?? "",
+          threadTs: mention.thread_ts,
+          userId: mention.user,
+          userName: undefined,
+          text: mention.text,
+          timestamp: mention.ts ? Number.parseFloat(mention.ts) * 1000 : Date.now(),
+          channelName: undefined,
+          teamId: body.team_id,
+          blocks: mention.blocks,
+        }).catch((err) => {
+          ctx.runtime.error?.(danger(`PM Assistant processing failed: ${String(err)}`));
+        });
+      }
+
       await handleSlackMessage(mention as unknown as SlackMessageEvent, {
         source: "app_mention",
         wasMentioned: true,

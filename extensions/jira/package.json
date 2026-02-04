@@ -1,0 +1,29 @@
+{
+	"name": "@openclaw/jira",
+	"version": "0.1.0",
+	"description": "Jira integration for OpenClaw PM Assistant",
+	"type": "module",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"scripts": {
+		"build": "tsc",
+		"dev": "tsc --watch"
+	},
+	"keywords": [
+		"openclaw",
+		"jira",
+		"pm-assistant"
+	],
+	"author": "OpenClaw Contributors",
+	"license": "Apache-2.0",
+	"dependencies": {
+		"jira-client": "^8.2.2"
+	},
+	"devDependencies": {
+		"openclaw": "workspace:*",
+		"typescript": "^5.3.3"
+	},
+	"peerDependencies": {
+		"openclaw": "*"
+	}
+}
